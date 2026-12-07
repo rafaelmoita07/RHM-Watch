@@ -10,7 +10,9 @@ O workflow `Validated Watch Face Release` gera os 16 APKs WFF assinados, valida 
 
 ## Configurar uma única vez
 
-No GitHub, abrir **Settings → Secrets and variables → Actions → New repository secret** e criar estes quatro secrets:
+Para evitar introduzir passwords ou chaves manualmente, o repositório inclui o assistente `scripts/Configure-RHM-Release.ps1`. Executa-o no Windows, no computador onde existem as duas chaves e o `local.properties` original. O script confirma os ficheiros, autentica com o GitHub CLI, cria os quatro secrets de forma privada e inicia o workflow. Requer o GitHub CLI instalado; obter em https://cli.github.com/.
+
+Em alternativa, podes criar manualmente os quatro secrets em **Settings → Secrets and variables → Actions → New repository secret**:
 
 | Nome do secret | Conteúdo |
 |---|---|
