@@ -118,7 +118,9 @@ jobs:
             [tacticalpro]=rhmTacticalProValidationToken
           )
           for face in "${!modules[@]}"; do
-            package="pt.rhm.watchfaces.watchfacepush.$face"
+            # The validator expects the marketplace/client app package name,
+            # not the watch-face APK's own applicationId.
+            package="pt.rhm.watchfaces"
             apk="$face/build/outputs/apk/release/$face-release.apk"
             test -s "$apk"
             output="$(java -jar "$RUNNER_TEMP/validator-push-cli.jar" --apk_path="$apk" --package_name="$package" 2>&1)" || {
