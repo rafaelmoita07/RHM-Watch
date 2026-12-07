@@ -1,0 +1,62 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build phone, Wear and all 16 face modules
+        run: >-
+          ./gradlew --no-daemon
+          :phone:assembleDebug
+          :wear:assembleDebug
+          :redphantom:assembleDebug
+          :carbonrace:assembleDebug
+          :royalgold:assembleDebug
+          :marineblue:assembleDebug
+          :forestgreen:assembleDebug
+          :titaniumpro:assembleDebug
+          :pulserunner:assembleDebug
+          :midnightclassic:assembleDebug
+          :puretime:assembleDebug
+          :monoline:assembleDebug
+          :cyberblue:assembleDebug
+          :aurora:assembleDebug
+          :diamondblack:assembleDebug
+          :fieldops:assembleDebug
+          :neongrid:assembleDebug
+          :tacticalpro:assembleDebug
+
+      - name: Upload debug APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rhm-watch-faces-v0.6.0-debug-apks
+          if-no-files-found: error
+          path: |
+            phone/build/outputs/apk/debug/*.apk
+            wear/build/outputs/apk/debug/*.apk
+            */build/outputs/apk/debug/*.apk
