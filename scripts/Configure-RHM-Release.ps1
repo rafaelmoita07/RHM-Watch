@@ -34,7 +34,7 @@ if ($GhCommand) {
     $GhTemp = Join-Path $env:TEMP "rhm-github-cli"
     $GhZip = Join-Path $env:TEMP "rhm-github-cli.zip"
     New-Item -ItemType Directory -Force -Path $GhTemp | Out-Null
-    Invoke-WebRequest -Uri "https://github.com/cli/cli/releases/latest/download/gh_windows_amd64.zip" -OutFile $GhZip
+    Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/cli/cli/releases/latest/download/gh_windows_amd64.zip" -OutFile $GhZip
     Expand-Archive -Path $GhZip -DestinationPath $GhTemp -Force
     $GhExe = (Get-ChildItem -Path $GhTemp -Filter "gh.exe" -Recurse | Select-Object -First 1).FullName
     if (-not (Test-Path $GhExe)) { throw "Não foi possível preparar o GitHub CLI." }
