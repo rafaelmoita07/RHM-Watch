@@ -1,0 +1,10 @@
+# Local Android SDK and signing credentials
+local.properties
+*.jks
+*.keystore
+
+# Generated build outputs and IDE state
+.gradle/
+.idea/
+.kotlin/
+**/build/
