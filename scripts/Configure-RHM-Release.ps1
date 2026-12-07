@@ -17,7 +17,7 @@ function Read-LocalProperty([string]$Path, [string]$Name) {
 }
 
 function Set-GitHubSecret([string]$Name, [string]$Value) {
-    $Value | gh secret set $Name --repo $Repo
+    $Value | & $GhExe secret set $Name --repo $Repo
     if ($LASTEXITCODE -ne 0) { throw "Falhou a criação do secret $Name." }
     Write-Host "Secret configurado: $Name" -ForegroundColor Green
 }
@@ -25,8 +25,18 @@ function Set-GitHubSecret([string]$Name, [string]$Value) {
 Write-Host "RHM WATCH FACES - configuração privada do GitHub Actions" -ForegroundColor Cyan
 Write-Host "As chaves e passwords serão enviadas diretamente para GitHub Secrets. Não serão mostradas no ecrã nem enviadas para o ChatGPT." -ForegroundColor Yellow
 
-if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-    throw "GitHub CLI (gh) não está instalado. Instala-o em https://cli.github.com/ e volta a executar este script."
+$GhCommand = (Get-Command gh -ErrorAction SilentlyContinue)
+if ($GhCommand) {
+    $GhExe = $GhCommand.Source
+} else {
+    # Portable GitHub CLI: unpack to TEMP, without requiring administrator rights.
+    $GhTemp = Join-Path $env:TEMP "rhm-github-cli"
+    $GhZip = Join-Path $env:TEMP "rhm-github-cli.zip"
+    New-Item -ItemType Directory -Force -Path $GhTemp | Out-Null
+    Invoke-WebRequest -Uri "https://github.com/cli/cli/releases/latest/download/gh_windows_amd64.zip" -OutFile $GhZip
+    Expand-Archive -Path $GhZip -DestinationPath $GhTemp -Force
+    $GhExe = (Get-ChildItem -Path $GhTemp -Filter "gh.exe" -Recurse | Select-Object -First 1).FullName
+    if (-not (Test-Path $GhExe)) { throw "Não foi possível preparar o GitHub CLI." }
 }
 
 if (-not (Test-Path $WffKeyPath)) {
@@ -40,10 +50,10 @@ if (-not (Test-Path $LocalProperties)) {
     if (-not (Test-Path $LocalProperties)) { throw "O ficheiro local.properties não foi encontrado." }
 }
 
-& gh auth status
+& $GhExe auth status
 if ($LASTEXITCODE -ne 0) {
     Write-Host "É necessário iniciar sessão no GitHub CLI. Vou abrir a autenticação pelo browser." -ForegroundColor Yellow
-    & gh auth login --hostname github.com --git-protocol https --web
+    & $GhExe auth login --hostname github.com --git-protocol https --web
     if ($LASTEXITCODE -ne 0) { throw "A autenticação GitHub não foi concluída." }
 }
 
@@ -58,7 +68,7 @@ Set-GitHubSecret "RHM_WFF_KEY_PASSWORD" $keyPassword
 Set-GitHubSecret "RHM_ANDROID_DEBUG_KEYSTORE_BASE64" $debugBase64
 
 Write-Host "A iniciar a validação e compilação de Release no GitHub..." -ForegroundColor Cyan
-& gh workflow run watchface-release.yml --repo $Repo --ref main
+& $GhExe workflow run watchface-release.yml --repo $Repo --ref main
 if ($LASTEXITCODE -ne 0) { throw "Os secrets foram configurados, mas não foi possível iniciar o workflow." }
 
 Write-Host ""
