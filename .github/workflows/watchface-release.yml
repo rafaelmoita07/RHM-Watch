@@ -2,6 +2,15 @@ name: Validated Watch Face Release
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*/src/main/res/raw/watchface.xml'
+      - '.github/workflows/watchface-release.yml'
+
+concurrency:
+  group: watchface-release-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
