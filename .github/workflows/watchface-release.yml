@@ -142,7 +142,7 @@ jobs:
               echo "::error::Validator did not confirm success for $face"
               exit 1
             fi
-            token="$(printf '%s\n' "$output" | sed -nE 's/.*(validation|generated)[[:space:]]+token:[[:space:]]*([A-Za-z0-9+/_=:.-]+).*/\1/ip' | head -n 1)"
+            token="$(printf '%s\\n' "$output" | grep -oiE '(validation|generated)[[:space:]]+token:[[:space:]]*[A-Za-z0-9+/_=:.-]+' | sed -E 's/.*token:[[:space:]]*//' | head -n 1)"
             if [ -z "$token" ]; then
               echo "::error::Could not extract official validation token for $face"
               exit 1
