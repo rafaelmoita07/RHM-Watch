@@ -80,7 +80,13 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "É necessário iniciar sessão no GitHub CLI. Vai abrir a autenticação no navegador." -ForegroundColor Yellow
     & $GhExe auth login --hostname github.com --git-protocol https --web
     if ($LASTEXITCODE -ne 0) {
-        throw "A autenticação GitHub não foi concluída."
+        # gh may complete device authentication before reporting that Git is
+        # missing from PATH while trying to set the local Git protocol.
+        & $GhExe auth status
+        if ($LASTEXITCODE -ne 0) {
+            throw "A autenticação GitHub não foi concluída. Verifica a autorização no navegador."
+        }
+        Write-Host "Autenticação GitHub confirmada. Vou continuar sem alterar a configuração local do Git." -ForegroundColor Green
     }
 }
 
