@@ -1,21 +1,27 @@
 # RHM WATCH FACES
 
-Projeto Android + Wear OS para gerir e instalar mostradores RHM num relógio compatível.
+Android + Wear OS companion project for 16 RHM Watch Face Format modules, targeting the Samsung Galaxy Watch 7 test device.
 
-- Versão de referência: v0.6.0
-- Mostradores previstos: 16
-- Relógio de teste: Samsung Galaxy Watch 7
+**Source version:** v0.6.0
 
-## Estado
+## Modules
 
-O repositório foi inicializado. O código-fonte e os APKs da versão v0.6.0 ainda serão importados e verificados antes de qualquer publicação.
+- Phone companion app (`phone`)
+- Wear OS receiver (`wear`)
+- 16 watch-face modules: Red Phantom, Carbon Race, Royal Gold, Marine Blue, Forest Green, Titanium Pro, Pulse Runner, Midnight Classic, Pure Time, MonoLine, Cyber Blue, Aurora, Diamond Black, Field Ops, Neon Grid and Tactical Pro.
 
-## Canal de atualizações
+## Build
 
-O objetivo é publicar um manifesto em `updates/stable.json`. A aplicação Android consultará esse manifesto, descarregará os pacotes e encaminhá-los-á para o relógio através do Wearable Data Layer. A componente Wear executará a operação Watch Face Push.
+Use Android Studio with JDK 17 and Android SDK 36. Open this folder as a Gradle project. The GitHub Actions workflow builds debug variants of the phone, Wear component and all 16 face modules.
 
-O telemóvel tem de estar emparelhado e ligado ao relógio. Não será necessário ligar o relógio a um computador para receber atualizações.
+## Important validation status
 
-## Segurança
+A successful debug build does not mean Watch Face Push validation has passed. Official validation and token extraction are handled by `docs/BUILD_VALIDATE_ALL_FACES.ps1` and require the private local setup described in `docs/IMPLEMENTATION_STATUS.md`.
 
-Não publicar chaves de assinatura, passwords, tokens privados, `local.properties` ou credenciais pessoais.
+## Updates
+
+In v0.6.0, the phone app transfers APKs bundled in its assets to the paired watch through the Wearable Data Layer. The GitHub remote-update downloader is not implemented yet; see `updates/README.md` and `docs/GITHUB_IMPORT_AND_RELEASES.md`.
+
+## Security
+
+Never commit `local.properties`, signing keystores, passwords, validation tokens or private credentials.
