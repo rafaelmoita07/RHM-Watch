@@ -309,7 +309,7 @@ private fun HomeScreen(
         }
         Spacer(Modifier.height(20.dp))
         Box(
-            Modifier.fillMaxWidth().height(238.dp).clip(RoundedCornerShape(28.dp))
+            Modifier.fillMaxWidth().height(252.dp).clip(RoundedCornerShape(28.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF31070E), Color(0xFF16090E), Color(0xFF111318))))
                 .clickable(onClick = onOpenRedPhantom)
         ) {
@@ -318,11 +318,11 @@ private fun HomeScreen(
                     .background(RhmRed, RoundedCornerShape(4.dp))
             )
             Column(Modifier.align(Alignment.CenterStart).padding(start = 20.dp, end = 130.dp)) {
-                Text("MOSTRADORES PREMIUM", color = Color(0xFFFF7B88), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+                Text("RHM WATCH FACES", color = Color(0xFFFF7B88), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp)
                 Spacer(Modifier.height(7.dp))
-                Text("O teu relógio.\nO teu estilo.", color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Mostradores\nPremium", color = Color.White, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(8.dp))
-                Text("Designs exclusivos para Wear OS.", color = Color(0xFFCACBD1), fontSize = 12.sp)
+                Text("Dá personalidade ao teu Galaxy Watch.", color = Color(0xFFCACBD1), fontSize = 12.sp)
                 Spacer(Modifier.height(15.dp))
                 Row(
                     Modifier.clip(RoundedCornerShape(30.dp)).background(RhmRed).clickable(onClick = onOpenRedPhantom)
@@ -346,8 +346,8 @@ private fun HomeScreen(
 
         Spacer(Modifier.height(22.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Explora a RHM", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("${faces.size} designs", color = Muted, fontSize = 11.sp)
+            Text("A tua coleção", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("16 mostradores", color = Muted, fontSize = 11.sp)
         }
         Spacer(Modifier.height(12.dp))
         DashboardRow(
@@ -406,7 +406,7 @@ private fun DashboardRow(
 @Composable
 private fun DashboardTile(title: String, subtitle: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(19.dp))
+        modifier.fillMaxWidth().height(112.dp).clip(RoundedCornerShape(19.dp))
             .background(Brush.linearGradient(listOf(PanelRaised, Panel)))
             .border(1.dp, Color(0xFF30333A), RoundedCornerShape(19.dp))
             .clickable(onClick = onClick).padding(13.dp),
