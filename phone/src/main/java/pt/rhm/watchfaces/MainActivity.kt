@@ -406,23 +406,24 @@ private fun DashboardRow(
 @Composable
 private fun DashboardTile(title: String, subtitle: String, icon: String, modifier: Modifier, onClick: () -> Unit) {
     Column(
-        modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(19.dp))
+        modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(19.dp))
             .background(Brush.linearGradient(listOf(PanelRaised, Panel)))
             .border(1.dp, Color(0xFF30333A), RoundedCornerShape(19.dp))
             .clickable(onClick = onClick).padding(13.dp),
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         when (icon) {
-            "watch" -> Icon(Icons.Default.Watch, contentDescription = null, tint = RhmRed, modifier = Modifier.size(27.dp))
-            "link" -> Icon(Icons.Default.Bluetooth, contentDescription = null, tint = Color.White, modifier = Modifier.size(27.dp))
-            "heart" -> Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = Color.White, modifier = Modifier.size(27.dp))
-            "download" -> Icon(Icons.Default.Download, contentDescription = null, tint = Color.White, modifier = Modifier.size(27.dp))
-            "diamond" -> Text("◇", color = RhmRed, fontSize = 29.sp, fontWeight = FontWeight.Light)
-            else -> Icon(Icons.Default.Settings, contentDescription = null, tint = Color.White, modifier = Modifier.size(27.dp))
+            "watch" -> Icon(Icons.Default.Watch, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
+            "link" -> Icon(Icons.Default.Bluetooth, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
+            "heart" -> Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
+            "download" -> Icon(Icons.Default.Download, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
+            "diamond" -> Text("◇", color = Color.White, fontSize = 35.sp, fontWeight = FontWeight.Light)
+            else -> Icon(Icons.Default.Settings, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
         }
-        Spacer(Modifier.height(3.dp))
-        Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(subtitle, color = Muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(9.dp))
+        Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(subtitle, color = Muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -657,12 +658,12 @@ private fun DetailScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FeaturePill("Hora", "◷", Modifier.weight(1f))
                 FeaturePill("Data", "▦", Modifier.weight(1f))
-                FeaturePill(face.style, "◉", Modifier.weight(1f))
+                FeaturePill("Meteorologia", "☼", Modifier.weight(1f))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FeaturePill(face.category, "◇", Modifier.weight(1f))
-                FeaturePill("WFF 4", "⌚", Modifier.weight(1f))
-                FeaturePill("Wear OS 6", "✓", Modifier.weight(1f))
+                FeaturePill("Batimentos", "♥", Modifier.weight(1f))
+                FeaturePill("Passos", "♟", Modifier.weight(1f))
+                FeaturePill("Bateria", "▣", Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(18.dp))
@@ -1015,7 +1016,7 @@ private fun SettingsScreen() {
         SettingsRow("Idioma", "Português (Portugal)", "PT")
         SettingsRow("Tema", "Preto · Vermelho · Branco", "◐")
         SettingsRow("Compatibilidade", "Wear OS 6 ou superior para Watch Face Push", "⌚")
-        SettingsRow("Versão", "RHM WATCH FACES 0.5.0", "0.5")
+        SettingsRow("Versão", "RHM WATCH FACES 0.6.0", "0.6")
         Spacer(Modifier.height(14.dp))
         Text(
             "O emparelhamento inicial é gerido pela aplicação do fabricante. A RHM WATCH FACES deteta os relógios emparelhados e gere os mostradores compatíveis.",
