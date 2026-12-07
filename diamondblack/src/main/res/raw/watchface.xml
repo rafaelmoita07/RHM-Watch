@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="450" height="450">
+    <Scene>
+        <PartImage x="0" y="0" width="450" height="450">
+            <Image resource="dial_background" />
+        </PartImage>
+        <PartText x="75" y="98" width="300" height="48">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="38" weight="BOLD" color="#FFE24B5B"><Template><![CDATA[RHM]]></Template></Font>
+            </Text>
+        </PartText>
+        <PartText x="75" y="140" width="300" height="24">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FFB9C0CA"><Template><![CDATA[DIAMOND BLACK]]></Template></Font>
+            </Text>
+        </PartText>
+        <AnalogClock x="0" y="0" width="450" height="450">
+            <HourHand resource="hour_hand" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5" />
+            <MinuteHand resource="minute_hand" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5" />
+            <SecondHand resource="second_hand" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">
+                <Variant mode="AMBIENT" target="alpha" value="0" />
+                <Sweep frequency="15" />
+            </SecondHand>
+        </AnalogClock>
+        <PartText x="65" y="322" width="320" height="32">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="18" weight="BOLD" color="#FFB9C0CA">
+                    <Template><![CDATA[%s %d %s]]><Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+    </Scene>
+</WatchFace>

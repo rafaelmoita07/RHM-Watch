@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WatchFace width="450" height="450">
+    <Scene>
+        <PartImage x="0" y="0" width="450" height="450">
+            <Image resource="dial_background" />
+        </PartImage>
+
+        <DigitalClock x="35" y="178" width="380" height="100">
+            <TimeText
+                x="0"
+                y="0"
+                width="380"
+                height="100"
+                format="hh:mm"
+                hourFormat="SYNC_TO_DEVICE"
+                align="CENTER">
+                <Font
+                    family="SYNC_TO_DEVICE"
+                    size="84"
+                    weight="BOLD"
+                    color="#FFF8FAFC" />
+            </TimeText>
+        </DigitalClock>
+
+        <PartText x="65" y="270" width="320" height="34">
+            <Text align="CENTER">
+                <Font family="SYNC_TO_DEVICE" size="19" weight="BOLD" color="#FFB9C0CA">
+                    <Template><![CDATA[%s %d %s]]><Parameter expression="[DAY_OF_WEEK_S]" /><Parameter expression="[DAY]" /><Parameter expression="[MONTH_S]" /></Template>
+                </Font>
+            </Text>
+        </PartText>
+    </Scene>
+</WatchFace>
