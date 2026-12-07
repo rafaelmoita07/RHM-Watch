@@ -6,12 +6,12 @@
         </PartImage>
         <PartText x="75" y="98" width="300" height="48">
             <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="38" weight="BOLD" color="#FFBAC4D0"><Template><![CDATA[RHM]]></Template></Font>
+                <Font family="SYNC_TO_DEVICE" size="38" weight="BOLD" color="#FFBAC4D0"><![CDATA[RHM]]></Font>
             </Text>
         </PartText>
         <PartText x="75" y="140" width="300" height="24">
             <Text align="CENTER">
-                <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FFB9C0CA"><Template><![CDATA[MIDNIGHT CLASSIC]]></Template></Font>
+                <Font family="SYNC_TO_DEVICE" size="15" weight="BOLD" color="#FFB9C0CA"><![CDATA[MIDNIGHT CLASSIC]]></Font>
             </Text>
         </PartText>
         <AnalogClock x="0" y="0" width="450" height="450">
