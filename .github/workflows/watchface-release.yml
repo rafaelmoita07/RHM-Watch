@@ -1,0 +1,164 @@
+name: Validated Watch Face Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    env:
+      WFF_KEYSTORE_B64: ${{ secrets.RHM_WFF_KEYSTORE_BASE64 }}
+      WFF_STORE_PASSWORD: ${{ secrets.RHM_WFF_STORE_PASSWORD }}
+      WFF_KEY_PASSWORD: ${{ secrets.RHM_WFF_KEY_PASSWORD }}
+      ANDROID_DEBUG_KEYSTORE_B64: ${{ secrets.RHM_ANDROID_DEBUG_KEYSTORE_BASE64 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check signing secrets
+        shell: bash
+        run: |
+          set -e
+          missing=0
+          for name in WFF_KEYSTORE_B64 WFF_STORE_PASSWORD WFF_KEY_PASSWORD ANDROID_DEBUG_KEYSTORE_B64; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required GitHub Actions secret for $name. See docs/RELEASE_SETUP.md."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then exit 1; fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -e
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Restore signing keys privately
+        shell: bash
+        run: |
+          set -e
+          mkdir -p "$HOME/.android"
+          printf '%s' "$WFF_KEYSTORE_B64" | base64 --decode > "$HOME/.android/rhm-watchface-push.jks"
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_B64" | base64 --decode > "$HOME/.android/debug.keystore"
+          chmod 600 "$HOME/.android/rhm-watchface-push.jks" "$HOME/.android/debug.keystore"
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "rhmWatchFaceStorePassword=$WFF_STORE_PASSWORD"
+            echo "rhmWatchFaceKeyPassword=$WFF_KEY_PASSWORD"
+          } > local.properties
+          chmod 600 local.properties
+
+      - name: Build all 16 signed Watch Face Format APKs
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon \
+            :redphantom:assembleRelease \
+            :carbonrace:assembleRelease \
+            :royalgold:assembleRelease \
+            :marineblue:assembleRelease \
+            :forestgreen:assembleRelease \
+            :titaniumpro:assembleRelease \
+            :pulserunner:assembleRelease \
+            :midnightclassic:assembleRelease \
+            :puretime:assembleRelease \
+            :monoline:assembleRelease \
+            :cyberblue:assembleRelease \
+            :aurora:assembleRelease \
+            :diamondblack:assembleRelease \
+            :fieldops:assembleRelease \
+            :neongrid:assembleRelease \
+            :tacticalpro:assembleRelease
+
+      - name: Download official Watch Face Push validator
+        shell: bash
+        run: |
+          set -e
+          curl --fail --location --retry 3 \
+            "https://dl.google.com/dl/android/maven2/com/google/android/wearable/watchface/validator/validator-push-cli/1.1.0-alpha01/validator-push-cli-1.1.0-alpha01.jar" \
+            -o "$RUNNER_TEMP/validator-push-cli.jar"
+          test -s "$RUNNER_TEMP/validator-push-cli.jar"
+
+      - name: Validate every face and collect validation tokens
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p phone/src/main/assets/watchfaces dist/watchfaces
+          declare -A modules=(
+            [redphantom]=rhmRedPhantomValidationToken
+            [carbonrace]=rhmCarbonRaceValidationToken
+            [royalgold]=rhmRoyalGoldValidationToken
+            [marineblue]=rhmMarineBlueValidationToken
+            [forestgreen]=rhmForestGreenValidationToken
+            [titaniumpro]=rhmTitaniumProValidationToken
+            [pulserunner]=rhmPulseRunnerValidationToken
+            [midnightclassic]=rhmMidnightClassicValidationToken
+            [puretime]=rhmPureTimeValidationToken
+            [monoline]=rhmMonoLineValidationToken
+            [cyberblue]=rhmCyberBlueValidationToken
+            [aurora]=rhmAuroraValidationToken
+            [diamondblack]=rhmDiamondBlackValidationToken
+            [fieldops]=rhmFieldOpsValidationToken
+            [neongrid]=rhmNeonGridValidationToken
+            [tacticalpro]=rhmTacticalProValidationToken
+          )
+          for face in "${!modules[@]}"; do
+            package="pt.rhm.watchfaces.watchfacepush.$face"
+            apk="$face/build/outputs/apk/release/$face-release.apk"
+            test -s "$apk"
+            output="$(java -jar "$RUNNER_TEMP/validator-push-cli.jar" --apk_path="$apk" --package_name="$package" 2>&1)" || {
+              printf '%s\n' "$output"
+              echo "::error::Official Watch Face Push validation failed for $face"
+              exit 1
+            }
+            printf '%s\n' "$output"
+            if ! printf '%s\n' "$output" | grep -qi "Validation is successful"; then
+              echo "::error::Validator did not confirm success for $face"
+              exit 1
+            fi
+            token="$(printf '%s\n' "$output" | sed -nE 's/.*generated token:[[:space:]]*([A-Za-z0-9+/_=:.-]+).*/\1/ip' | head -n 1)"
+            if [ -z "$token" ]; then
+              echo "::error::Could not extract official validation token for $face"
+              exit 1
+            fi
+            prop="${modules[$face]}"
+            printf '%s=%s\n' "$prop" "$token" >> "$RUNNER_TEMP/face-tokens.properties"
+            cp "$apk" "phone/src/main/assets/watchfaces/$face-release.apk"
+            cp "$apk" "dist/watchfaces/$face-release.apk"
+          done
+          cat "$RUNNER_TEMP/face-tokens.properties" >> local.properties
+
+      - name: Build phone and Wear companion apps with matching debug key
+        run: ./gradlew --no-daemon :phone:assembleDebug :wear:assembleDebug
+
+      - name: Assemble install package
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist/apps
+          cp phone/build/outputs/apk/debug/phone-debug.apk dist/apps/
+          cp wear/build/outputs/apk/debug/wear-debug.apk dist/apps/
+          (cd dist && zip -qr ../RHM-WATCH-FACES-v0.6.0-VALIDATED.zip .)
+
+      - name: Upload validated installation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: RHM-WATCH-FACES-v0.6.0-VALIDATED
+          path: RHM-WATCH-FACES-v0.6.0-VALIDATED.zip
+          if-no-files-found: error
+          retention-days: 30
