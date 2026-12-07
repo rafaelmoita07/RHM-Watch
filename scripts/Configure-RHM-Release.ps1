@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Repo = "rafaelmoita07/RHM-Watch"
 $WffKeyPath = Join-Path $env:USERPROFILE ".android\rhm-watchface-push.jks"
@@ -56,6 +57,10 @@ if ($LASTEXITCODE -ne 0) {
     & $GhExe auth login --hostname github.com --git-protocol https --web
     if ($LASTEXITCODE -ne 0) { throw "A autenticação GitHub não foi concluída." }
 }
+
+Write-Host "A confirmar permissões de repositório e GitHub Actions..." -ForegroundColor Cyan
+& $GhExe auth refresh --hostname github.com --scopes repo,workflow
+if ($LASTEXITCODE -ne 0) { throw "Não foi possível autorizar os âmbitos repo e workflow." }
 
 $storePassword = Read-LocalProperty $LocalProperties "rhmWatchFaceStorePassword"
 $keyPassword = Read-LocalProperty $LocalProperties "rhmWatchFaceKeyPassword"
